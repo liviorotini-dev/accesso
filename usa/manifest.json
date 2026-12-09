@@ -1,0 +1,1 @@
+{"name": "Radar USA", "short_name": "Radar USA", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#0d3a1e", "theme_color": "#163d26", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
