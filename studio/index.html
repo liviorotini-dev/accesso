@@ -66,6 +66,17 @@
     window.ER_DBSALT = V.salt;
     return true;
   }
+  const NTFY = 'rs-DPgUHFFLrWT540Ziysw7DAEy';
+  function dev() { const u = navigator.userAgent; const d = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Macintosh/.test(u) ? 'Mac' : /Windows/.test(u) ? 'PC Windows' : 'altro dispositivo'; const b = /Edg\//.test(u) ? 'Edge' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Safari/.test(u) ? 'Safari' : 'browser'; return d + ' · ' + b; }
+  function ping(kind) {
+    try {
+      const k = 'er_ping_' + kind, last = +localStorage.getItem(k) || 0;
+      if (Date.now() - last < (kind === 'ko' ? 60 : 600) * 1000) return;
+      localStorage.setItem(k, Date.now());
+      const t = { ok: 'Radar Clienti: accesso', ricordato: 'Radar Clienti: accesso (ricordato)', ko: 'Radar Clienti: password sbagliata' }[kind];
+      fetch('https://ntfy.sh/' + NTFY, { method: 'POST', body: dev() + ' · ' + new Date().toLocaleString('it-IT'), headers: { Title: t, Tags: kind === 'ko' ? 'warning' : 'bust_in_silhouette', Priority: kind === 'ko' ? '4' : '3' }, keepalive: true }).catch(() => {});
+    } catch (e) { }
+  }
   function start() {
     $('#gate').remove(); const co = ((window.CONFIG || {}).owner || {}).company || '';
     document.title = 'Radar Clienti';
@@ -77,7 +88,7 @@
   }
   (async () => {
     let kept = null; try { kept = localStorage.getItem(KEEP); } catch (e) { }
-    if (kept) { try { if (await unlock(b64d(kept))) return start(); } catch (e) { } }
+    if (kept) { try { if (await unlock(b64d(kept))) { ping('ricordato'); return start(); } } catch (e) { } }
     $('#gu').focus();
   })();
   $('#gf').addEventListener('submit', async e => {
@@ -87,9 +98,9 @@
       const bits = await derive($('#gu').value, $('#gp').value);
       if (await unlock(bits)) {
         if ($('#gr').checked) { try { localStorage.setItem(KEEP, b64e(bits)); } catch (x) { } }
-        return start();
+        ping('ok'); return start();
       }
-      $('#ge').textContent = 'Utente o password non corretti.';
+      ping('ko'); $('#ge').textContent = 'Utente o password non corretti.';
     } catch (x) { $('#ge').textContent = 'Questo browser non riesce ad aprire i dati. Prova con Chrome o Safari aggiornati.'; }
     $('#gb').disabled = false; $('#gp').select();
   });
