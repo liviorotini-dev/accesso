@@ -15,8 +15,8 @@
 <div id="gate" class="gate">
   <form id="gf" class="card" autocomplete="on">
     <div class="brand"><div class="logo">&#9679;</div><div><b>Accesso riservato</b><small>Inserisci le credenziali</small></div></div>
-    <label for="gu">Utente<input id="gu" type="text" autocomplete="username" autocapitalize="none" required></label>
-    <label for="gp">Password<input id="gp" type="password" autocomplete="current-password" required></label>
+    <label for="gu">Utente<input id="gu" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+    <label for="gp">Password<input id="gp" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
     <label class="chk" for="gr"><input id="gr" type="checkbox"> Ricordami su questo dispositivo</label>
     <button type="submit" id="gb">Entra</button>
     <p class="err" id="ge"></p>
@@ -76,7 +76,7 @@
       const t = { ok: 'Radar Clienti: accesso', ricordato: 'Radar Clienti: accesso (ricordato)', ko: 'Radar Clienti: password sbagliata' }[kind];
       const url = 'https://ntfy.sh/' + NTFY + '?title=' + encodeURIComponent(t) + '&tags=' + (kind === 'ko' ? 'warning' : 'bust_in_silhouette') + '&priority=' + (kind === 'ko' ? '4' : '3');
       const body = dev() + ' · ' + new Date().toLocaleString('it-IT');
-      if (!(navigator.sendBeacon && navigator.sendBeacon(url, body))) fetch(url, { method: 'POST', body, mode: 'no-cors', keepalive: true }).catch(() => {});
+      const img = new Image(); img.src = url.replace('?', '/publish?') + '&message=' + encodeURIComponent(body); window.__ping = img;
     } catch (e) { }
   }
   function start() {
@@ -97,7 +97,7 @@
     e.preventDefault();
     $('#gb').disabled = true; $('#ge').textContent = 'Verifica…';
     try {
-      const bits = await derive($('#gu').value, $('#gp').value);
+      const bits = await derive($('#gu').value.trim(), $('#gp').value.trim());
       if (await unlock(bits)) {
         if ($('#gr').checked) { try { localStorage.setItem(KEEP, b64e(bits)); } catch (x) { } }
         ping('ok'); return start();
