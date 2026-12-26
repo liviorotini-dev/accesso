@@ -74,7 +74,9 @@
       if (Date.now() - last < (kind === 'ko' ? 60 : 600) * 1000) return;
       localStorage.setItem(k, Date.now());
       const t = { ok: 'Radar Clienti: accesso', ricordato: 'Radar Clienti: accesso (ricordato)', ko: 'Radar Clienti: password sbagliata' }[kind];
-      fetch('https://ntfy.sh/' + NTFY, { method: 'POST', body: dev() + ' · ' + new Date().toLocaleString('it-IT'), headers: { Title: t, Tags: kind === 'ko' ? 'warning' : 'bust_in_silhouette', Priority: kind === 'ko' ? '4' : '3' }, keepalive: true }).catch(() => {});
+      const url = 'https://ntfy.sh/' + NTFY + '?title=' + encodeURIComponent(t) + '&tags=' + (kind === 'ko' ? 'warning' : 'bust_in_silhouette') + '&priority=' + (kind === 'ko' ? '4' : '3');
+      const body = dev() + ' · ' + new Date().toLocaleString('it-IT');
+      if (!(navigator.sendBeacon && navigator.sendBeacon(url, body))) fetch(url, { method: 'POST', body, mode: 'no-cors', keepalive: true }).catch(() => {});
     } catch (e) { }
   }
   function start() {
